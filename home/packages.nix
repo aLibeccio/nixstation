@@ -58,7 +58,7 @@
       yamlfmt
       pre-commit
       # gh 移到 programs.nix(programs.gh,含 git 凭据助手)
-      lazygit # fast terminal UI for git
+      # lazygit 移到 programs.nix(programs.lazygit,声明式主题 + delta pager)
       delta # syntax-highlighted git diffs (pairs with bat)
       difftastic # structural (syntax-aware) diff: difft
       gitleaks # scan repos/commits for leaked secrets
@@ -72,6 +72,12 @@
       go # Go 工具链
       golangci-lint # Go linter(原 brew formula)
       python3 # Python 解释器(通用交互用)
+
+      # Java —— jdtls 运行 + 终端构建需要(LSP/格式化工具见 home/neovim.nix)。
+      # jdtls 需 JDK 17+;项目级 JDK(8/11/17)用 mise 固定,见 home/programs.nix。
+      jdk21 # 默认 JDK(JAVA_HOME 见文件末尾)
+      maven
+      gradle
 
       # Infrastructure & Cloud
       k9s
@@ -116,4 +122,8 @@
       colima # lightweight VM to run OCI containers on macOS
       docker-client # CLI to talk to the colima VM
     ];
+
+  # nixpkgs 的 JDK 不导出 JAVA_HOME;.home 是平台正确的 JDK 家目录(处理 darwin 布局)。
+  # 项目里用 mise 激活别的 JDK 时会覆盖它,退出时恢复。
+  home.sessionVariables.JAVA_HOME = "${pkgs.jdk21.home}";
 }

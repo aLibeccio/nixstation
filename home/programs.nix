@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   # ── git:声明式管理 ~/.gitconfig ──
   programs.git = {
@@ -66,5 +66,64 @@
       pane_frames = true;
       # theme = "catppuccin-mocha";  # 想要主题再取消注释(用 zellij 内置主题名)
     };
+  };
+
+  # ── lazygit:声明式主题(catppuccin mocha)+ delta 分页 + nvim 编辑 ──
+  programs.lazygit = {
+    enable = true;
+    settings = {
+      gui = {
+        showIcons = true;
+        nerdFontsVersion = "3";
+        theme = {
+          activeBorderColor = [ "#a6e3a1" "bold" ];
+          inactiveBorderColor = [ "#a6adc8" ];
+          optionsTextColor = [ "#89b4fa" ];
+          selectedLineBgColor = [ "#313244" ];
+          cherryPickedCommitBgColor = [ "#45475a" ];
+          cherryPickedCommitFgColor = [ "#a6e3a1" ];
+          unstagedChangesColor = [ "#f38ba8" ];
+          defaultFgColor = [ "#cdd6f4" ];
+        };
+      };
+      git.paging = {
+        colorArg = "always";
+        pager = "delta --dark --paging=never";
+      };
+      os.editPreset = "nvim";
+    };
+  };
+
+  # ── mise:项目级运行时版本固定(.mise.toml,如 java 8/21);shims 上 PATH ──
+  programs.mise = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  # ── tmux:nvim 上 + code agent 下的 IDEA 式分屏;和 zellij 一样按需手动 `tmux`(不自动进) ──
+  #    vim-tmux-navigator 让 <C-hjkl> 在 nvim 分屏 ↔ tmux pane 间无缝切换(nvim 侧插件见 home/neovim.nix)。
+  programs.tmux = {
+    enable = true;
+    mouse = true;
+    keyMode = "vi";
+    baseIndex = 1;
+    escapeTime = 0; # nvim/agent 里 Esc 不卡(关键)
+    historyLimit = 50000;
+    terminal = "tmux-256color";
+    plugins = [ pkgs.tmuxPlugins.vim-tmux-navigator ];
+    # prefix 保持默认 C-b(不改,避免和 shell 的 C-a=行首冲突;想用 C-a 加 prefix = "C-a";)
+    extraConfig = ''
+      set -ga terminal-overrides ",*256col*:Tc,xterm-ghostty:Tc" # 真彩色(含 Ghostty)
+      set -g renumber-windows on
+      set -g focus-events on
+      # 分屏保持当前项目目录
+      bind | split-window -h -c "#{pane_current_path}"
+      bind - split-window -v -c "#{pane_current_path}"
+      # <prefix>a:下方开 30% 的 code agent 窗格;想开窗即进 agent,结尾加 "claude" 或 "codex"
+      bind a split-window -v -l 30% -c "#{pane_current_path}"
+      bind -T copy-mode-vi v send -X begin-selection
+      bind -T copy-mode-vi y send -X copy-selection-and-cancel
+      bind r source-file ~/.config/tmux/tmux.conf \; display "tmux reloaded"
+    '';
   };
 }
