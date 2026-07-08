@@ -105,6 +105,14 @@ in
       ''
       (lib.mkAfter ''
         bindkey '^r' atuin-search
+
+        awsp() {
+          AWS_CONFIG_FILE="$HOME/.aws-prod/config" \
+          AWS_SHARED_CREDENTIALS_FILE="$HOME/.aws-prod/credentials" \
+          AWS_PROFILE=prod \
+          AWS_SDK_LOAD_CONFIG=1 \
+          aws "$@"
+        }
       '')
     ];
   };
