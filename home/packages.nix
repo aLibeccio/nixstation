@@ -16,6 +16,7 @@
       postgresql # psql client + server tools
       miller # mlr: CSV/TSV/JSON data swiss army knife
       shfmt
+      coreutils-prefixed # g-prefixed GNU coreutils without shadowing BSD basics
       eza
       bat
       ripgrep
@@ -65,6 +66,7 @@
       just # command runner (modern make for task recipes)
       mise # polyglot runtime & tool-version manager (asdf successor)
       uv # fast Python pkg/tool manager
+      mcp-grafana # official Grafana MCP server (dashboards/datasources/alerts for AI agents)
 
       # 语言运行时 —— Nix 为准(取代 Homebrew 的 node/go/python;见 modules/homebrew)。
       # agent harness 的 agentmemory daemon 直接用 ${pkgs.nodejs_22},这里再放一份给交互/npx 用。
