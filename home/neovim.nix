@@ -69,7 +69,7 @@ in {
       typescript-language-server
       yaml-language-server
       dockerfile-language-server
-      taplo marksman
+      taplo
       stylua nixfmt shfmt yamlfmt gotools prettierd
       ruff
       golangci-lint delve
@@ -286,7 +286,6 @@ in {
             yamlls = {},
             dockerls = {},
             taplo = {},
-            marksman = {},
           },
           setup = {
             ["*"] = function(server, opts)
@@ -515,6 +514,39 @@ in {
           { "<C-k>", "<cmd><C-U>TmuxNavigateUp<cr>" },
           { "<C-l>", "<cmd><C-U>TmuxNavigateRight<cr>" },
         },
+      },
+    }
+  '';
+
+  # ── markdown:编辑器内渲染(render-markdown)+ 浏览器实时预览(mkdp,Nix 预构建免 yarn) ──
+  xdg.configFile."nvim/lua/plugins/markdown.lua".text = ''
+    return {
+      -- 编辑器内渲染:纯 Lua,复用 Nix 的 treesitter markdown 语法,无构建、无浏览器。
+      -- 打开 .md 自动渲染标题/表格/代码块/清单/checkbox/callout;光标所在行还原成源码。
+      {
+        "MeanderingProgrammer/render-markdown.nvim",
+        ft = { "markdown" },
+        dependencies = { "nvim-treesitter/nvim-treesitter" },
+        opts = {},
+        keys = {
+          { "<leader>um", "<cmd>RenderMarkdown toggle<cr>", desc = "Toggle Markdown render" },
+        },
+      },
+      -- 浏览器实时预览::MarkdownPreview 开浏览器、边写边刷、滚动同步。
+      -- 用 Nix 预构建版(app/ 已构建好),lazy 只负责懒加载,不跑 build。
+      {
+        "iamcco/markdown-preview.nvim",
+        dir = "${pkgs.vimPlugins.markdown-preview-nvim}",
+        build = false,
+        ft = { "markdown" },
+        cmd = { "MarkdownPreview", "MarkdownPreviewStop", "MarkdownPreviewToggle" },
+        keys = {
+          { "<leader>mp", "<cmd>MarkdownPreviewToggle<cr>", desc = "Markdown Preview (browser)" },
+        },
+        config = function()
+          vim.g.mkdp_auto_close = 0
+          vim.g.mkdp_theme = "dark"
+        end,
       },
     }
   '';
