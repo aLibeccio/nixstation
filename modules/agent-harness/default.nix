@@ -24,11 +24,6 @@ let
   kubernetesMcpDir = "${npmPrefix}/lib/node_modules/kubernetes-mcp-server";
   kubernetesMcpBin = "${npmPrefix}/bin/kubernetes-mcp-server";
 
-  chromeDevtoolsMcpVersion = "1.5.0";
-  chromeDevtoolsMcpSpec = "chrome-devtools-mcp@${chromeDevtoolsMcpVersion}";
-  chromeDevtoolsMcpDir = "${npmPrefix}/lib/node_modules/chrome-devtools-mcp";
-  chromeDevtoolsMcpBin = "${npmPrefix}/bin/chrome-devtools-mcp";
-
   # launchd waits for first install before exec.
   guardedExec = waitFor: cmd: [
     "/bin/sh"
@@ -95,10 +90,9 @@ in
     installHarnessMcpServers = lib.hm.dag.entryAfter [ "installAgentmemory" ] ''
       am_mcp_have="$(${node}/bin/node -e 'try{process.stdout.write(require("${amMcpDir}/package.json").version)}catch(e){process.stdout.write("none")}' 2>/dev/null || echo none)"
       k8s_mcp_have="$(${node}/bin/node -e 'try{process.stdout.write(require("${kubernetesMcpDir}/package.json").version)}catch(e){process.stdout.write("none")}' 2>/dev/null || echo none)"
-      chrome_mcp_have="$(${node}/bin/node -e 'try{process.stdout.write(require("${chromeDevtoolsMcpDir}/package.json").version)}catch(e){process.stdout.write("none")}' 2>/dev/null || echo none)"
-      if [ "$am_mcp_have" != "${amMcpVersion}" ] || [ "$k8s_mcp_have" != "${kubernetesMcpVersion}" ] || [ "$chrome_mcp_have" != "${chromeDevtoolsMcpVersion}" ]; then
-        echo "[activation] installing pinned MCP servers via Nix npm -> ${npmPrefix} (agentmemory=$am_mcp_have, kubernetes=$k8s_mcp_have, chrome-devtools=$chrome_mcp_have)..."
-        PATH="${node}/bin:$PATH" ${node}/bin/npm install -g --prefix "${npmPrefix}" "@agentmemory/mcp@${amMcpVersion}" "${kubernetesMcpSpec}" "${chromeDevtoolsMcpSpec}" || true
+      if [ "$am_mcp_have" != "${amMcpVersion}" ] || [ "$k8s_mcp_have" != "${kubernetesMcpVersion}" ]; then
+        echo "[activation] installing pinned MCP servers via Nix npm -> ${npmPrefix} (agentmemory=$am_mcp_have, kubernetes=$k8s_mcp_have)..."
+        PATH="${node}/bin:$PATH" ${node}/bin/npm install -g --prefix "${npmPrefix}" "@agentmemory/mcp@${amMcpVersion}" "${kubernetesMcpSpec}" || true
       fi
     '';
 
@@ -111,7 +105,6 @@ in
       X=""; for c in "$HOME/.npm-global/bin/codex" "$HOME/.local/bin/codex" "$(command -v codex 2>/dev/null)" /opt/homebrew/bin/codex /usr/local/bin/codex; do [ -n "$c" ] && [ -x "$c" ] && { X="$c"; break; }; done
       AM_MCP="${amMcpBin}"
       K8S_MCP="${kubernetesMcpBin}"
-      CHROME_MCP="${chromeDevtoolsMcpBin}"
       CJ="$HOME/.claude.json"; CT="$HOME/.codex/config.toml"
       # agentmemory(记忆)
       if [ -x "$AM_MCP" ] && [ -x "$C" ]; then
@@ -151,23 +144,6 @@ in
         elif grep -q -- '--read-only' "$CT" 2>/dev/null || grep -q 'kubernetes-mcp-server@' "$CT" 2>/dev/null; then   # repair stale registration
           "$X" mcp remove kubernetes >/dev/null 2>&1 || true
           "$X" mcp add kubernetes -- "$K8S_MCP" >/dev/null 2>&1 || true
-        fi
-      fi
-      # Chrome DevTools MCP: live Chrome inspection/debugging.
-      if [ -x "$CHROME_MCP" ] && [ -x "$C" ]; then
-        if ! grep -q '"chrome-devtools"' "$CJ" 2>/dev/null; then
-          "$C" mcp add -s user chrome-devtools -e CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=true -- "$CHROME_MCP" --no-usage-statistics --no-performance-crux >/dev/null 2>&1 || true
-        elif grep -q 'chrome-devtools-mcp@' "$CJ" 2>/dev/null || ! grep -q -- '--no-usage-statistics' "$CJ" 2>/dev/null; then
-          "$C" mcp remove -s user chrome-devtools >/dev/null 2>&1 || true
-          "$C" mcp add -s user chrome-devtools -e CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=true -- "$CHROME_MCP" --no-usage-statistics --no-performance-crux >/dev/null 2>&1 || true
-        fi
-      fi
-      if [ -x "$CHROME_MCP" ] && [ -x "$X" ]; then
-        if ! grep -q 'mcp_servers.chrome-devtools' "$CT" 2>/dev/null; then
-          "$X" mcp add --env CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=true chrome-devtools -- "$CHROME_MCP" --no-usage-statistics --no-performance-crux >/dev/null 2>&1 || true
-        elif grep -q 'chrome-devtools-mcp@' "$CT" 2>/dev/null || ! grep -q -- '--no-usage-statistics' "$CT" 2>/dev/null; then
-          "$X" mcp remove chrome-devtools >/dev/null 2>&1 || true
-          "$X" mcp add --env CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=true chrome-devtools -- "$CHROME_MCP" --no-usage-statistics --no-performance-crux >/dev/null 2>&1 || true
         fi
       fi
     '';
