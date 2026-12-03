@@ -7,6 +7,10 @@
 # 旧机器上残留的 brew node/python@3.14/go/mise/gh 等 formula 不会被这个 Brewfile 触碰
 # (我们刻意不用 `brew bundle --cleanup`),需要时自己手动 `brew uninstall` 清理即可。
 
+# Ghostty:GPU 加速终端(GUI app;nixpkgs 的 ghostty 偏 Linux,macOS 用 cask)。
+# 配置见 home/ghostty.nix(声明式 ~/.config/ghostty/config)。
+cask "ghostty"
+
 # Nerd Font:终端 / starship / helix 的图标字形依赖。
 # macOS 用 cask 装到系统字体目录最省事(Nix 在 Linux 上改用 pkgs.nerd-fonts.meslo-lg)。
 cask "font-meslo-lg-nerd-font"

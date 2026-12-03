@@ -9,6 +9,8 @@
     ../modules/agent-config # Claude/Codex 可复现配置切片(幂等注入,不接管整文件)
     ../modules/agent-tooling # Agent shells prefer Nix/home-manager CLI tools without aliases
     ../modules/evidence-discipline # 调查取证/反幻觉:skill + Codex AGENTS 切片 + Claude Stop hook
+    ../modules/workflow-guards # 工作流护栏:Claude git host guard + shell lint hooks
+    ../modules/prod-guard # 环境边界硬护栏:deny-pattern PreToolUse hook(模式清单留本机,不入库)
     ../modules/agentmemory-prefer # agentmemory 按需优先:本地 embeddings + skills + Codex AGENTS 切片
     ../modules/memory-sync # rclone bisync ~/data 跨设备记忆(agentmemory 共享记忆库)
     # dev-envs exports flake templates, not a home-manager module.
